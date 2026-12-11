@@ -22,32 +22,41 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install required Android packages
+      - name: Install platform 34 and build-tools
         run: |
           sdkmanager "platforms;android-34" "build-tools;34.0.0"
           yes | sdkmanager --licenses || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
 
-      - name: Build with Gradle (no wrapper dependency)
+      - name: Make gradlew executable
+        run: chmod +x gradlew || true
+
+      - name: Ensure Gradle Wrapper exists
         run: |
-          gradle assembleDebug --stacktrace --no-daemon --console=plain
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.7
+            chmod +x gradlew
+          fi
 
-      - name: Find APK
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
+
+      - name: Locate APK files
         if: always()
         run: |
-          find . -name "*.apk" -type f || true
-          ls -R app/build/outputs 2>/dev/null || true
+          echo "=== APK search ==="
+          find . -name "*.apk" -type f
+          echo "=== outputs dir ==="
+          ls -laR app/build/outputs 2>/dev/null || echo "no outputs"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WeatherWall-APK
           path: |
+            app/build/outputs/apk/debug/*.apk
             **/app-debug.apk
-            app/build/outputs/apk/**/*.apk
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: warn

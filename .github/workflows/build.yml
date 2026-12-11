@@ -35,11 +35,9 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.7
           chmod +x gradlew
-          ls -la
 
       - name: Build with wrapper
-        run: |
-          ./gradlew :app:assembleDebug --stacktrace --no-daemon --console=plain
+        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon --console=plain
 
       - name: Show APK
         run: find . -name "*.apk" -type f -ls

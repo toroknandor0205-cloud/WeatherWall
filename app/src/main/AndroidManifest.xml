@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="WeatherWall"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
 
@@ -19,7 +19,7 @@
         <service
             android:name=".WeatherWallpaperService"
             android:exported="true"
-            android:label="WeatherWall"
+            android:label="@string/wallpaper_name"
             android:permission="android.permission.BIND_WALLPAPER">
             <intent-filter>
                 <action android:name="android.service.wallpaper.WallpaperService" />

@@ -3,8 +3,4 @@
     <string name="app_name">WeatherWall</string>
     <string name="wallpaper_name">WeatherWall Cozy Room</string>
     <string name="wallpaper_description">A cozy room wallpaper that changes with the real weather and time of day outside.</string>
-    <string name="set_wallpaper">Set as Live Wallpaper</string>
-    <string name="city_hint">City name (optional, leave empty for location)</string>
-    <string name="apply">Apply</string>
-    <string name="status_ok">Weather data active</string>
 </resources>

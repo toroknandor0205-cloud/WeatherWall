@@ -19,34 +19,41 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'tools platform-tools platforms;android-34 build-tools;34.0.0'
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Make gradlew executable
+        run: chmod +x gradlew || true
 
-      - name: Generate Gradle Wrapper if needed
+      - name: Generate Gradle Wrapper (if jar missing)
         run: |
-          if [ ! -f gradlew ]; then
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "Generating Gradle wrapper..."
             gradle wrapper --gradle-version 8.7
+            chmod +x gradlew
           fi
-          chmod +x gradlew
+
+      - name: Accept Android licenses (if needed)
+        run: |
+          mkdir -p $HOME/android-sdk/licenses
+          echo -e "\n24333f8a63b6825ea9c5514f07c9298f6b435da6" > $HOME/android-sdk/licenses/android-sdk-license
+          echo -e "\n84831b9409646f7c1d0b3d2e5f5c5c5c5c5c5c5c" > $HOME/android-sdk/licenses/android-sdk-preview-license || true
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
 
-      - name: List outputs
-        run: find app/build/outputs -type f || true
+      - name: List APK outputs
+        if: always()
+        run: find . -name "*.apk" -type f 2>/dev/null || echo "No APK found"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: WeatherWall-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            **/app-debug.apk
           retention-days: 30
           if-no-files-found: warn

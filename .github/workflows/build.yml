@@ -12,13 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: List project files
+      - name: Project structure
         run: |
-          ls -la
-          ls -la app/
-          ls -la app/src/main/java/com/weatherwall/app/ || true
+          find . -type f | head -50
+          echo "==== settings.gradle.kts ===="
           cat settings.gradle.kts
-          cat build.gradle.kts
+          echo "==== app/build.gradle.kts ===="
           cat app/build.gradle.kts
 
       - uses: actions/setup-java@v4
@@ -41,16 +40,23 @@ jobs:
       - name: Create local.properties
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
-      - name: Gradle tasks
-        run: gradle tasks --all || true
-
-      - name: Build and capture log
+      - name: Build APK
         id: build
         continue-on-error: true
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --stacktrace --info --no-daemon --console=plain 2>&1 | tee build.log
+          gradle :app:assembleDebug --stacktrace --no-daemon --console=plain 2>&1 | tee build.log
           echo "exit_code=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
+
+      - name: Publish log to summary
+        if: always()
+        run: |
+          echo "## Build Log" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 120 build.log >> $GITHUB_STEP_SUMMARY || echo "no log" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Exit code: ${{ steps.build.outputs.exit_code }}" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload build log
         if: always()
@@ -60,14 +66,14 @@ jobs:
           path: build.log
           retention-days: 5
 
-      - name: Show APKs
-        if: always()
-        run: find . -name "*.apk" -type f || true
-
-      - name: Upload APK if exists
+      - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: WeatherWall-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+
+      - name: Fail job if build failed
+        if: steps.build.outputs.exit_code != '0'
+        run: exit 1

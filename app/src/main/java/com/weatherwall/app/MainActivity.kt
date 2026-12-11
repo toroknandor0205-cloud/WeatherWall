@@ -1,43 +1,32 @@
 package com.weatherwall.app
 
+import android.app.Activity
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.LinearLayout
 
-class MainActivity : AppCompatActivity() {
-
+class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        val cityInput = findViewById<EditText>(R.id.cityInput)
-        val applyButton = findViewById<Button>(R.id.applyButton)
-        val setWallpaperButton = findViewById<Button>(R.id.setWallpaperButton)
-        val statusText = findViewById<TextView>(R.id.statusText)
-
-        val prefs = getSharedPreferences("weatherwall", MODE_PRIVATE)
-        cityInput.setText(prefs.getString("city", ""))
-
-        applyButton.setOnClickListener {
-            val city = cityInput.text?.toString()?.trim() ?: ""
-            prefs.edit().putString("city", city).apply()
-            statusText.text = if (city.isEmpty()) "Using default location" else "City set to: $city"
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 48, 48, 48)
         }
-
-        setWallpaperButton.setOnClickListener {
-            val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-            intent.putExtra(
-                WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                ComponentName(this, WeatherWallpaperService::class.java)
-            )
-            startActivity(intent)
+        val button = Button(this).apply {
+            text = "Set Live Wallpaper"
+            setOnClickListener {
+                val intent = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                intent.putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    ComponentName(this@MainActivity, WeatherWallpaperService::class.java)
+                )
+                startActivity(intent)
+            }
         }
-
-        statusText.text = "Ready. Tap Set as Live Wallpaper."
+        layout.addView(button)
+        setContentView(layout)
     }
 }

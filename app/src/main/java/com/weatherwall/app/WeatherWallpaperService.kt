@@ -9,48 +9,44 @@ import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 
 class WeatherWallpaperService : WallpaperService() {
+    override fun onCreateEngine(): Engine = EngineImpl()
 
-    override fun onCreateEngine(): Engine = SimpleEngine()
-
-    inner class SimpleEngine : Engine() {
+    inner class EngineImpl : Engine() {
         private val handler = Handler(Looper.getMainLooper())
         private var visible = false
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 64f
+        }
 
-        private val drawRunnable = object : Runnable {
+        private val drawer = object : Runnable {
             override fun run() {
-                drawFrame()
-                if (visible) handler.postDelayed(this, 1000)
+                draw()
+                if (visible) handler.postDelayed(this, 2000)
             }
         }
 
         override fun onVisibilityChanged(visible: Boolean) {
             this.visible = visible
-            if (visible) handler.post(drawRunnable)
-            else handler.removeCallbacks(drawRunnable)
+            if (visible) handler.post(drawer) else handler.removeCallbacks(drawer)
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             super.onSurfaceDestroyed(holder)
             visible = false
-            handler.removeCallbacks(drawRunnable)
+            handler.removeCallbacks(drawer)
         }
 
-        private fun drawFrame() {
+        private fun draw() {
             val holder = surfaceHolder
             var canvas: Canvas? = null
             try {
                 canvas = holder.lockCanvas()
                 if (canvas != null) {
-                    // Simple placeholder that will be replaced with full scene
-                    canvas.drawColor(Color.rgb(40, 30, 25))
-                    paint.color = Color.rgb(220, 160, 60)
-                    paint.textSize = 48f
-                    canvas.drawText("WeatherWall", 80f, 200f, paint)
-                    paint.textSize = 32f
-                    paint.color = Color.WHITE
-                    canvas.drawText("Cozy room + weather", 80f, 280f, paint)
-                    canvas.drawText("(full scene coming)", 80f, 340f, paint)
+                    canvas.drawColor(Color.rgb(30, 25, 20))
+                    canvas.drawText("WeatherWall", 100f, 300f, paint)
+                    paint.textSize = 40f
+                    canvas.drawText("Live wallpaper ready", 100f, 380f, paint)
                 }
             } finally {
                 if (canvas != null) {

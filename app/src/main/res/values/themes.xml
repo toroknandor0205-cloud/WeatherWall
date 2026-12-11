@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.WeatherWall" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.WeatherWall" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">#FF8C42</item>
-        <item name="colorPrimaryContainer">#FFE0C2</item>
         <item name="android:statusBarColor">#FF8C42</item>
     </style>
 </resources>

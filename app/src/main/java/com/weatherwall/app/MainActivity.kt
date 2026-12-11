@@ -5,9 +5,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.textfield.TextInputEditText
 
 class MainActivity : AppCompatActivity() {
 
@@ -15,7 +15,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val cityInput = findViewById<TextInputEditText>(R.id.cityInput)
+        val cityInput = findViewById<EditText>(R.id.cityInput)
         val applyButton = findViewById<Button>(R.id.applyButton)
         val setWallpaperButton = findViewById<Button>(R.id.setWallpaperButton)
         val statusText = findViewById<TextView>(R.id.statusText)
@@ -26,7 +26,7 @@ class MainActivity : AppCompatActivity() {
         applyButton.setOnClickListener {
             val city = cityInput.text?.toString()?.trim() ?: ""
             prefs.edit().putString("city", city).apply()
-            statusText.text = if (city.isEmpty()) "Using device location" else "City set to: $city"
+            statusText.text = if (city.isEmpty()) "Using default location" else "City set to: $city"
         }
 
         setWallpaperButton.setOnClickListener {
@@ -38,6 +38,6 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        statusText.text = "Ready. Set the live wallpaper and it will update with real weather."
+        statusText.text = "Ready. Tap Set as Live Wallpaper."
     }
 }
